@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR"></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Velha</title>
+    <style>
+        body {
+            background-color: blueviolet;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 50px;
+        }
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 0px;
+        }
+        .cell {
+    width: 100px;
+    height: 100px;
+    background-color: violet;
+    border: 8px solid #ff1da1; /* bordas grossas estilo pixel */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 60px;
+    font-family: 'Press Start 2P', monospace; /* fonte pixelada */
+    color: #fa004b; /* cor retro */
+    cursor: pointer;
+
+    /* efeito pixel */
+    image-rendering: pixelated;
+    box-shadow: inset -4px -4px 0 #f500c0, inset 4px 4px 0 #df03cc;
+}
+
+    .cell:hover {
+    background-color: #262626;
+}
+
+        #reset-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Jogo da Velha</h1>
+    <div id="game-board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+    <button id="reset-button">Reiniciar Jogo</button>
+
+<script>
+    const cells = document.querySelectorAll('.cell');
+    const resetButton = document.getElementById('reset-button');
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let gameState = ['', '', '', '', '', '', '', '', ''];
+    const EMOJI_X = '🐱';
+    const EMOJI_O = '🍉';
+    const winningConditions = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+    ];
+    function handleCellClick(event) {
+        const clickedCell = event.target;
+        const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
+        if (gameState[clickedIndex] !== '' || !gameActive) {
+            return;
+        }
+        gameState[clickedIndex] = currentPlayer;
+        clickedCell.textContent = currentPlayer=='🐱' ? '🐱' : '🍉';
+        checkResult();
+    }
+    function checkResult() {
+        let roundWon = false;
+        for (let i = 0; i < winningConditions.length; i++) {
+            const condition = winningConditions[i];
+            const a = gameState[condition[0]];
+            const b = gameState[condition[1]];
+            const c = gameState[condition[2]];
+            if (a === '' || b === '' || c === '') {
+                continue;
+            }
+            if (a === b && b === c) {
+                roundWon = true;
+                break;
+            }
+        }
+        if (roundWon) {
+            alert(`Jogador ${currentPlayer} venceu!`);
+            gameActive = false;
+            return;
+        }
+        if (!gameState.includes('')) {
+            alert('Empate!');
+            gameActive = false;
+            return;
+        }
+        currentPlayer = currentPlayer === '🐱' ? '🍉' : '🐱';
+    }
+    function resetGame() {
+        currentPlayer = 'X';
+        gameActive = true;
+        gameState = ['', '', '', '', '', '', '', '', ''];
+        cells.forEach(cell => cell.textContent = '');
+    }
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    resetButton.addEventListener('click', resetGame);
+</script>
+</body>
+</html>
